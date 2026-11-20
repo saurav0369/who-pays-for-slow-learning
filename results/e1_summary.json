@@ -1,0 +1,62 @@
+{
+ "T": 60000,
+ "seeds": 20,
+ "tau_geomean": 300.0,
+ "kyle_PI": 0.5,
+ "rows": [
+  {
+   "aware": false,
+   "tauI_over_tauM": 0.01,
+   "final_beta_relerr": 0.05479626535524791,
+   "final_lam_relerr": 0.009863071240334661,
+   "final_exploit_I": 0.0022082362980272367,
+   "final_exploit_M": 7.354861136247742e-05,
+   "final_beta_mean": 1.0048298259893387
+  },
+  {
+   "aware": false,
+   "tauI_over_tauM": 0.1,
+   "final_beta_relerr": 0.035300477168898205,
+   "final_lam_relerr": 0.01834342994457917,
+   "final_exploit_I": 0.0007226572136752902,
+   "final_exploit_M": 0.0002577019608546201,
+   "final_beta_mean": 1.0014669289111306
+  },
+  {
+   "aware": false,
+   "tauI_over_tauM": 1.0,
+   "final_beta_relerr": 0.03038902470214374,
+   "final_lam_relerr": 0.03276214691674312,
+   "final_exploit_I": 0.0006419365482228194,
+   "final_exploit_M": 0.0008278153719659439,
+   "final_beta_mean": 1.0045378233088749
+  },
+  {
+   "aware": false,
+   "tauI_over_tauM": 10.0,
+   "final_beta_relerr": 0.019689890449516623,
+   "final_lam_relerr": 0.05758480985991448,
+   "final_exploit_I": 0.0025143177879138477,
+   "final_exploit_M": 0.00261562849674429,
+   "final_beta_mean": 1.0039755650824067
+  },
+  {
+   "aware": false,
+   "tauI_over_tauM": 100.0,
+   "final_beta_relerr": 0.009736040374188388,
+   "final_lam_relerr": 0.10578717497918856,
+   "final_exploit_I": 0.009346762046414589,
+   "final_exploit_M": 0.008727708409776363,
+   "final_beta_mean": 1.003481980145486
+  },
+  {
+   "aware": true,
+   "tauI_over_tauM": 1.0,
+   "final_beta_relerr": 0.04660664197712092,
+   "final_lam_relerr": 0.03270672568229659,
+   "final_exploit_I": 0.0013479450085591039,
+   "final_exploit_M": 0.0008193583052120806,
+   "final_beta_mean": 1.0118905406299379
+  }
+ ]
+}
