@@ -1,0 +1,20 @@
+PASS C1 envelope dlamR/dbeta=0 at Kyle beta
+CONTROL-REJECTED C1 control (sigma^2 -> 2 sigma^2 in lamR)
+PASS C2 Stackelberg argmax = Kyle beta
+CONTROL-REJECTED C2 control (mutated lamR)
+PASS C3 Jacobian triangular with closed-form diagonal
+CONTROL-REJECTED C3 control (LP field with risk-aversion-like extra term)
+PASS C4 rent conservation
+CONTROL-REJECTED C4 control (LP profit sign flipped)
+PASS C5 ordering A<K<B, I=1/2, avg LP profit 0 (nondegenerate)
+PASS C5 equalities when regimes degenerate
+CONTROL-REJECTED C5 control (slow LP uses E[sig] not RMS)
+PASS C6 any constant beta under tracking LP <= R_K
+CONTROL-REJECTED C6 control (LP under-reacts: half regression lambda)
+PASS C8 GM/AM/RMS closed forms (two equiprobable regimes)
+CONTROL-REJECTED C8 control (trader averages with K-limit instead of A)
+PASS C9 (numerical) mean gradient play reaches Kyle from a 9x9 log grid (LSODA), 5 rate ratios
+CONTROL-REJECTED C9 control (LP learns with the wrong sign)
+PASS C7 LMS LP: cumulative realised profit = (lam0 - lamT)/eta_M
+CONTROL-REJECTED C7 control (RLS LP does not satisfy the LMS identity)
+ALL-CHECKS-OK
