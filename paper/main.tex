@@ -1,0 +1,267 @@
+%% AAAI-27 workshop paper (MATH4AI). Preamble follows the official AAAI-27 author kit (CameraReady2027.tex).
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+\usepackage{aaai2027}  % DO NOT CHANGE THIS
+\usepackage[hyphens]{url}  % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm}  % DO NOT CHANGE THIS
+\usepackage{natbib}  % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD ANY OPTIONS TO IT
+\frenchspacing  % DO NOT CHANGE THIS
+\setlength{\pdfpagewidth}{8.5in} % DO NOT CHANGE THIS
+\setlength{\pdfpageheight}{11in} % DO NOT CHANGE THIS
+\pdfinfo{
+/TemplateVersion (2027.2)
+}
+\setcounter{secnumdepth}{1}
+\nocopyright % non-archival workshop paper: no AAAI copyright line
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+\input{numbers.tex}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\lamR}{\lambda_{\mathrm{R}}}
+\newcommand{\srms}{\sigma_{\mathrm{rms}}}
+
+\title{Who Pays for Slow Learning?\\ Relative Adaptation Speed in a Solvable Leader--Follower Market}
+\author{
+    Saurav Sharma
+}
+\affiliations{
+    Independent Researcher, India\\
+    sauravsharma0369@gmail.com
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How fast an AI agent adapts is usually treated as a stability knob. We show that in a two-agent learning system it can also be a welfare knob that efficiency metrics do not see. We study an exactly solvable case: a follower that learns a statistical best response (a least-squares liquidity provider, LP) and a leader that learns by stochastic gradient (an informed trader), playing Kyle's single-period market repeatedly. In a stationary environment relative learning speed is irrelevant. One envelope identity---the follower's learned response is stationary in the leader's action at equilibrium---implies that a learning-aware leader gains nothing, that gradient play is locally stable for every learning-rate ratio, and that best-response iteration is superlinear. When an environment parameter (noise-trading volume) switches between regimes, relative speed becomes first order. In three timescale limits, which are globally attracting for the averaged slow dynamics, we prove that average price informativeness is exactly $1/2$ and the follower earns zero profit on average. Yet the leader's rent is strictly ordered, $R_A<R_K<R_B$, and third parties (noise traders) pay all of it. With two equally likely regimes, the three rents are the geometric, arithmetic and root-mean-square means of the noise levels. A follower slower than the regime clock hands the leader the maximum rent whatever the leader's own speed. Simulations, including a leader that must estimate the follower's response and a model-free policy-gradient leader, reproduce the limits and interpolate between them.
+\end{abstract}
+
+\section{Introduction}
+When two learning agents interact, the speed at which each adapts is a design parameter that is usually tuned for stability and then forgotten. We ask whether it is also a \emph{welfare} parameter: can the relative learning speed of two agents decide who pays, while leaving every efficiency metric unchanged? Markets are the cleanest test bed for this question, because prices are increasingly set and taken by algorithms that keep learning while they trade, and because classical microstructure theory supplies an exact benchmark. We take the two sides of a market, the liquidity provider (LP) and the informed trader, to be adaptive learners.
+
+Learning in continuous games is well studied. Work in this area characterises which equilibria simultaneous gradient play converges to \citep{mazumdar2020}, how non-uniform learning rates affect local convergence \citep{chasnov2019,chasnov2020}, and how leader--follower (Stackelberg) learning dynamics behave \citep{fiez2020}. Two-timescale stochastic approximation describes learners that adapt at different speeds \citep{borkar1997}. These results say \emph{where} coupled learners converge. They do not say how relative speed allocates payoffs when the environment itself switches. In market applications, the broad question has been approached empirically. Q-learning informed speculators in a Kyle-type market learn collusive trading that harms price efficiency \citep{dou2024}; Q-learning market makers facing adverse selection charge markups above the Nash benchmark \citep{colliard2022}; multi-agent reinforcement-learning environments with learning informed traders and market makers reproduce Kyle-like price discovery \citep{cheridito2025}; bandit learners can reproduce or break Kyle's efficiency results depending on the setting \citep{pastushkov2024}. These studies vary the learning algorithm. They do not isolate a variable that every pair of learners has: \emph{relative learning speed}.
+
+We isolate it in the simplest setting where it can be solved: Kyle's single-period model \citep{kyle1985} with linear strategies, repeated, with a stochastic-gradient informed trader and a least-mean-squares (LMS) or recursive-least-squares (RLS) LP. Our contributions:
+\begin{enumerate}
+\item \textbf{One identity behind three stationary facts (Section~3).} The LP's least-squares price impact $\lamR(\beta)$ is stationary in the informed trader's aggressiveness $\beta$ exactly at the Kyle equilibrium (Lemma~1). It implies that a learning-aware trader gains nothing from shaping the LP's learning (commitment has no value, as \citet{yan2024} report for linear Kyle models), that gradient play is locally stable for every learning-rate ratio (consistent with \citealt{chasnov2020}), and that best-response iteration converges superlinearly (consistent with \citealt{cetin2023}).
+\item \textbf{Learning speed redistributes rent without changing informativeness (Section~4).} With regime-switching noise volume we define three timescale limits and prove (Theorem~1) that average price informativeness equals $1/2$ in all of them and the LP is zero-profit on average, while the informed rent is strictly ordered $R_A<R_K<R_B$ and is paid in full by noise traders. The limits are globally attracting for the averaged slow dynamics (Proposition~\ref{prop:global}). In the slow-LP limit the LP earns positive profit in high-noise regimes and loses in low-noise regimes. We also give a pathwise zero-profit identity for LMS LPs (Proposition~\ref{prop:lms}).
+\item \textbf{A closed form for the gap.} With two equally likely regimes, the three rents are the geometric, arithmetic and root-mean-square means of the two noise levels (Corollary~1), so the gap depends only on the volume ratio and is bounded.
+\item \textbf{Convergence of the slow stochastic learner} to each limit when the fast learner is idealised (Proposition~\ref{prop:sa}).
+\item \textbf{Simulations (Section~5)} over a $9\times9$ grid of time constants reproduce all three limits, the invariance of informativeness to within $[\nImin,\nImax]$, and the cross-subsidy; an RLS LP preserves the rent ordering but not exact zero profit.
+\end{enumerate}
+\emph{Not claimed:} multi-period Kyle markets, competing LPs, nonlinear strategies, convergence proofs for the stochastic learners, or any empirical calibration.
+
+\section{A leader--follower learning game and its Kyle instance}
+\paragraph{Generic structure.} Two learners interact repeatedly. A \emph{follower} learns a statistical best response $\lamR(\beta)$ to the \emph{leader}'s action $\beta$ by minimising a prediction loss. The leader learns by stochastic gradient on its own payoff, taking the follower's current response as given. A \emph{third party} acts exogenously, and its intensity $\sigma$ switches between regimes. Throughout, payoffs are conserved: the leader's gain plus the follower's profit equals the third party's loss. The question is how the learners' time constants $\tau_I$ (leader) and $\tau_M$ (follower), relative to the regime dwell time $D$, allocate payoffs and affect an efficiency metric. Table~\ref{tab:roles} gives the instance we solve exactly.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{ll}\toprule
+Generic role & Kyle instance\\\midrule
+leader (gradient learner) & informed trader ($\beta$)\\
+follower (best-response learner) & liquidity provider ($\lambda$)\\
+third party & noise traders ($\sigma_k$)\\
+efficiency metric & price informativeness $I$\\
+leader rent / third-party cost & $\Pi$ / $N$\\\bottomrule
+\end{tabular}
+\caption{Roles in the generic learning game and in Kyle's market.}\label{tab:roles}
+\end{table}
+
+\paragraph{Kyle instance.} Each round $t$ the asset value surprise $s_t=v_t-p_0\sim\mathcal N(0,\Sigma)$ is drawn independently; a regime $k_t\in\{1,\dots,K\}$ follows a Markov chain with stationary law $q$, and noise traders submit $u_t\sim\mathcal N(0,\sigma_{k_t}^2)$. The informed trader submits $x_t=\beta_t s_t$; the LP sets $p_t-p_0=\lambda_t y_t$ with $y_t=x_t+u_t$. Given $(\beta,\lambda,\sigma)$, expected per-round informed profit, LP pricing loss, LP profit, noise-trader loss and price informativeness are
+\begin{align}
+\Pi&=\Sigma(\beta-\lambda\beta^2),\qquad N=\lambda\sigma^2,\\
+L&=\E(s-\lambda y)^2=\Sigma-2\lambda\beta\Sigma+\lambda^2(\beta^2\Sigma+\sigma^2),\\
+M&=\lambda(\beta^2\Sigma+\sigma^2)-\beta\Sigma=(\beta^2\Sigma+\sigma^2)\,(\lambda-\lamR(\beta)),\\
+I&=1-L/\Sigma,\qquad \lamR(\beta;\sigma)=\frac{\beta\Sigma}{\beta^2\Sigma+\sigma^2}.
+\end{align}
+Rent is conserved, $\Pi+M=N$, pathwise as well as in expectation (informed, LP and noise payoffs sum to zero). $\lamR$ minimises $L$ and is the unique zero-profit price impact: it is Kyle's competitive LP, so we model the LP as a learner of $\lamR$. The informed best response is $\beta=1/(2\lambda)$, and the Kyle equilibrium is $\beta^*=\sigma/\sqrt\Sigma$, $\lambda^*=\sqrt\Sigma/(2\sigma)$, with $\Pi^*=\sqrt\Sigma\sigma/2$ and $I^*=1/2$.
+
+\paragraph{Learners.} The informed trader takes stochastic-gradient steps on realised profit $(s-\lambda y)\beta s$, holding the observed impact $\lambda$ fixed: $\beta\leftarrow\beta+\eta_I(s^2-\lambda ys-\lambda\beta s^2)$, an unbiased estimate of $\partial_\beta\Pi=\Sigma(1-2\lambda\beta)$. The LMS LP takes $\lambda\leftarrow\lambda+\eta_M(s-\lambda y)y$, unbiased for $-\tfrac12\partial_\lambda L=(\beta^2\Sigma+\sigma^2)(\lamR-\lambda)$. The RLS LP sets $\lambda=C/V$ with exponentially weighted moments $C\leftarrow\gamma C+(1-\gamma)sy$, $V\leftarrow\gamma V+(1-\gamma)y^2$ and memory $\tau_M=1/(1-\gamma)$. In a robustness variant (E5) the trader does not observe $\lambda$. It estimates the impact by regressing the observed price move on its own order ($E[(p-p_0)x]/E[x^2]=\lambda$, since $u$ is independent of $x$) and uses the observed price move in its gradient, $s^2-(p-p_0)s-\hat\lambda\beta s^2$. For the gradient learners we use the time constants of the linearised mean dynamics (Proposition~1b), $\tau_I=\sigma/(\eta_I\Sigma^{3/2})$ and $\tau_M=1/(2\eta_M\sigma^2)$.
+
+\section{Stationary environment: speed does not matter}
+\begin{lemma}[Envelope identity]
+\[\lamR'(\beta)=\frac{\Sigma(\sigma^2-\beta^2\Sigma)}{(\beta^2\Sigma+\sigma^2)^2},\] which vanishes on $\beta>0$ only at $\beta^*$; $\lamR$ attains its maximum $\lambda^*$ there.
+\end{lemma}
+\noindent The informed trader is thus at the point where its aggressiveness has no first-order effect on the price impact it will be charged.
+
+\begin{proposition}\label{prop:stat}
+In a single regime,
+(a) the leader problem $\max_\beta\Pi(\beta,\lamR(\beta))=\max_\beta \Sigma\beta\sigma^2/(\beta^2\Sigma+\sigma^2)$ has the unique solution $\beta^*$; a learning-aware trader that adds $\partial_\lambda\Pi\cdot\lamR'(\beta)$ to its gradient \citep[in the spirit of][]{foerster2018} has the same unique stationary point;
+(b) the mean gradient dynamics $\dot\beta=\eta_I\Sigma(1-2\lambda\beta)$, $\dot\lambda=\eta_M(\beta^2\Sigma+\sigma^2)(\lamR(\beta)-\lambda)$ have an upper-triangular Jacobian at $(\beta^*,\lambda^*)$ with eigenvalues $-\eta_I\Sigma^{3/2}/\sigma$ and $-2\eta_M\sigma^2$, so the equilibrium is locally exponentially stable for all $\eta_I,\eta_M>0$; the linearisation of the expected one-step update map is stable iff $\eta_I\Sigma^{3/2}/\sigma<2$ and $\eta_M\sigma^2<1$;
+(c) the best-response composition $\beta\mapsto 1/(2\lamR(\beta))$ has zero derivative at $\beta^*$, so best-response iteration converges superlinearly near $\beta^*$.
+\end{proposition}
+\begin{proof}
+(a) By AM--GM, $\beta^2\Sigma+\sigma^2\ge 2\beta\sqrt\Sigma\sigma$ with equality iff $\beta=\beta^*$, so $\Sigma\beta\sigma^2/(\beta^2\Sigma+\sigma^2)\le\sqrt\Sigma\sigma/2=\Pi^*$. The learning-aware gradient is $\Sigma(1-2\lambda\beta)-\Sigma\beta^2\lamR'(\beta)$; with $\lambda=\lamR(\beta)$ it equals $\frac{d}{d\beta}\Pi(\beta,\lamR(\beta))$, whose only positive zero is $\beta^*$, and at $(\beta^*,\lambda^*)$ both terms vanish (Lemma~1).
+(b) $\partial_\beta\dot\beta=-2\eta_I\lambda\Sigma$, $\partial_\lambda\dot\beta=-2\eta_I\beta\Sigma$, $\partial_\lambda\dot\lambda=-\eta_M(\beta^2\Sigma+\sigma^2)$, and $\partial_\beta\dot\lambda=\eta_M[2\beta\Sigma(\lamR-\lambda)+(\beta^2\Sigma+\sigma^2)\lamR']$, which is $0$ at $(\beta^*,\lambda^*)$ by $\lambda^*=\lamR(\beta^*)$ and Lemma~1. Substituting $\beta^*,\lambda^*$ gives the diagonal. The Euler map $z\mapsto z+hF(z)$ has eigenvalues $1-\eta_I\Sigma^{3/2}/\sigma$ and $1-2\eta_M\sigma^2$ at unit step.
+(c) $\frac{d}{d\beta}\frac{1}{2\lamR}=-\lamR'/(2\lamR^2)=0$ at $\beta^*$.
+\end{proof}
+None of (a)--(c) is new in substance: (a) is the learning form of ``commitment has no value'' \citep{yan2024}, (b) follows from \citet[Cor.~1(i)]{chasnov2020}, and (c) matches the one-round ``super-attractive'' result of \citet{cetin2023}. We include them only to show that Lemma~1 drives all three, and that in a stationary market relative speed affects transients alone.
+
+\paragraph{Experiment E1.} With $\Sigma=\sigma=1$, starting from $(3\beta^*,\lambda^*/3)$, we ran $\nEoneSeeds$ seeds for $\nEoneT$ rounds at five ratios $\tau_I/\tau_M$ from $0.01$ to $100$ (geometric-mean time constant 300). Total exploitability (each side's expected gain from a best response) fell from about $0.5$ to between $\nEoneExpMin$ and $\nEoneExpMax$ over the last 5{,}000 rounds (Figure~\ref{fig:stat}), with mean $\beta/\beta^*$ within $\nEoneBetaDevMax$ of 1. The learning-aware trader ended at $\beta/\beta^*=\nEoneAwareBeta$ with exploitability $\nEoneAwareExp$. The residual is the step-size noise of the faster learner, not a different rest point.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_stationary.pdf}
+\caption{Stationary market (E1): total exploitability, mean of 20 seeds, for five learning-rate ratios and a learning-aware informed trader. All converge to the Kyle equilibrium.}\label{fig:stat}
+\end{figure}
+
+\section{Switching environment: speed decides who pays}
+Let the noise volume switch among regimes $\sigma_k$ with stationary law $q$, mean dwell time $D$ rounds, $\bar\sigma=\E_q\sigma$ and $\srms=(\E_q\sigma^2)^{1/2}$. Each learner either tracks the regime ($\tau\ll D$) or averages over it ($\tau\gg D$). The rest points of the averaged dynamics in each case define three limits.
+\begin{definition}[Timescale limits]
+\textbf{(K)} Both track: $(\beta_k,\lambda_k)=(\sigma_k/\sqrt\Sigma,\sqrt\Sigma/(2\sigma_k))$.
+\textbf{(A)} LP tracks, trader averages: $\lambda_k=\lamR(\bar\beta;\sigma_k)$, where $\bar\beta$ solves the averaged first-order condition $\E_q[\bar\beta\lamR(\bar\beta;\sigma_k)]=1/2$.
+\textbf{(B)} LP averages: $\bar\lambda=\sqrt\Sigma/(2\srms)$ and $\beta=1/(2\bar\lambda)$ in every regime.
+\end{definition}
+$\bar\beta$ exists and is unique because $\beta\lamR(\beta;\sigma)=\beta^2\Sigma/(\beta^2\Sigma+\sigma^2)$ increases strictly from 0 to 1. Limit (B) covers both a fast and a slow trader. Its best response $1/(2\bar\lambda)$ does not depend on the regime. If both average, the averaged game is a Kyle game with $\sigma^2$ replaced by $\E_q\sigma^2$, whose unique equilibrium is (B). In (B) the LP's averaged LMS condition $\E_q[\beta\Sigma-\bar\lambda(\beta^2\Sigma+\sigma_k^2)]=0$ with $\beta=1/(2\bar\lambda)$ gives $\bar\lambda^2\srms^2=\Sigma/4$. These are rest points of the slow system in the sense of two-timescale stochastic approximation \citep{borkar1997}. The next result shows that they are globally attracting for the averaged dynamics.
+
+\begin{proposition}[Global stability of the averaged slow dynamics]\label{prop:global}
+(a) In limit (A), the averaged trader dynamics $\dot\beta=\eta_I\Sigma(1-2h(\beta))$ with $h(\beta)=\E_q[\beta^2\Sigma/(\beta^2\Sigma+\sigma_k^2)]$ have $\bar\beta$ as a globally asymptotically stable rest point on $(0,\infty)$.
+(b) In limit (B) with a tracking trader, the averaged LP dynamics $\dot\lambda=\eta_M(\Sigma/(4\lambda)-\lambda\srms^2)$ have $\bar\lambda$ as a globally asymptotically stable rest point on $(0,\infty)$.
+(c) If both learners average, the averaged system is the stationary mean dynamics of Proposition~1(b) with $\sigma^2$ replaced by $\srms^2$. Its rest point (B) is locally exponentially stable for every learning-rate ratio.
+\end{proposition}
+\begin{proof}
+(a) $h$ is strictly increasing from $0$ to $1$, so the drift is positive below $\bar\beta$ and negative above it. (b) With $\beta=1/(2\lambda)$, the averaged LMS drift is $\E_q[\beta\Sigma-\lambda(\beta^2\Sigma+\sigma_k^2)]=\Sigma/(4\lambda)-\lambda\srms^2$, which is strictly decreasing with unique positive root $\bar\lambda$. (c) The trader drift does not involve $\sigma$, and the LP drift is affine in $\sigma_k^2$, so averaging replaces $\sigma^2$ by $\srms^2$. Then apply Proposition~1(b).
+\end{proof}
+In a one-dimensional system a strictly monotone drift with a single zero is globally stable, which gives (a) and (b). For (c) and for each regime in (K), global convergence of the two-dimensional mean dynamics is only numerical: a stiff solver reaches the equilibrium from 81 starts spanning four orders of magnitude in each coordinate, for five rate ratios and four parameter sets (Appendix~B). For the one-dimensional cases, a stochastic version also holds when the fast learner is idealised.
+
+\begin{proposition}[Stochastic convergence of the slow learner]\label{prop:sa}
+Let regimes follow a finite irreducible Markov chain independent of the i.i.d.\ Gaussian $(s_t,u_t)$. Let steps satisfy $a_t>0$, $\sum_t a_t=\infty$, $\sum_t a_t^2<\infty$, and let $\Pi_{[a,b]}$ denote projection onto an interval $[a,b]\subset(0,\infty)$ containing the limit point in its interior.
+(a) If the leader plays $\beta_t=1/(2\lambda_t)$ exactly and the LP runs projected LMS, $\lambda_{t+1}=\Pi_{[a,b]}(\lambda_t+a_t(s_t-\lambda_ty_t)y_t)$, then $\lambda_t\to\bar\lambda$ almost surely.
+(b) If the LP plays $\lambda_t=\lamR(\beta_t;\sigma_{k_t})$ exactly and the leader runs projected SGD with the same steps, then $\beta_t\to\bar\beta$ almost surely.
+\end{proposition}
+\begin{proof}[Proof sketch]
+In (a), write the update as $\lambda_t+a_t[g(\lambda_t,k_t)+\xi_{t+1}]$ with $g(\lambda,k)=\Sigma/(4\lambda)-\lambda\sigma_k^2$ and $\xi_{t+1}$ a martingale difference. On $[a,b]$, $g$ is Lipschitz and $\E[\xi_{t+1}^2\mid\mathcal F_t]$ is bounded, because Gaussian moments are finite and the iterate is bounded. Standard results for projected stochastic approximation with exogenous ergodic Markov noise \citep[Ch.~6]{borkar2008}, \citep{kushner2003} reduce the limit to the projected ODE $\dot\lambda=\sum_kq_kg(\lambda,k)=\Sigma/(4\lambda)-\lambda\srms^2$. Its drift is strictly decreasing with a unique root $\bar\lambda\in(a,b)$ and points inward at both ends, so $\bar\lambda$ attracts every trajectory in $[a,b]$. Part (b) is identical, with drift $\Sigma(1-2\beta\lamR(\beta;\sigma_k))$, average $\Sigma(1-2h(\beta))$ and root $\bar\beta$ (Proposition~\ref{prop:global}a).
+\end{proof}
+We checked the hypotheses listed above for this instance, but did not re-derive the cited general theorems, so we label this a proof sketch. It does not cover both learners being stochastic at once, nor the constant step sizes used in Section~5; with decreasing steps for both, the pair asymptotically averages over regimes, which is limit~(B). Experiment E7 checks the proposition numerically.
+
+\begin{theorem}\label{thm:main}
+Let $R_X$, $\bar I_X$, $\bar M_X$, $\bar N_X$ be the $q$-averages of $\Pi$, $I$, $M$, $N$ in limit $X\in\{A,K,B\}$. Then:
+\begin{enumerate}
+\item[(i)] $\bar I_A=\bar I_K=\bar I_B=1/2$.
+\item[(ii)] $M_k=0$ in every regime in (A) and (K); in (B), $M_k=\bar\lambda(\sigma_k^2-\srms^2)$, so $\bar M_B=0$ while the LP gains in high-noise and loses in low-noise regimes.
+\item[(iii)] $R_K=\sqrt\Sigma\bar\sigma/2$, $R_B=\sqrt\Sigma\srms/2$ and $R_A\le R_K\le R_B$, with both inequalities strict iff $\sigma_k$ is not $q$-a.s.\ constant. The bound on $R_A$ holds for every constant $\beta$, not only $\bar\beta$.
+\item[(iv)] $\bar N_X=R_X$ for each $X$, so noise traders' expected loss obeys the same strict ordering.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i) In (K), $L_k=\Sigma/2$. When $\lambda=\lamR$, $L=\Sigma-\beta^2\Sigma^2/(\beta^2\Sigma+\sigma^2)$, so $I=\beta\lamR$; in (A) its average is $1/2$ by the definition of $\bar\beta$. In (B), $\bar\lambda\beta=1/2$ gives $L_k=\Sigma/4+\bar\lambda^2\sigma_k^2$, with average $\Sigma/4+\Sigma/4$.
+(ii) Use $M=(\beta^2\Sigma+\sigma^2)(\lambda-\lamR)$ in (A),(K). In (B), $M_k=\bar\lambda\sigma_k^2-\Sigma/(4\bar\lambda)=\bar\lambda(\sigma_k^2-\srms^2)$.
+(iii) Kyle profits give $R_K$. In (B), $\Pi=\Sigma\beta/2=\Sigma/(4\bar\lambda)$. For any constant $\beta$ with $\lambda_k=\lamR(\beta;\sigma_k)$, AM--GM (proof of Prop.~1a) gives $\Pi_k\le\sqrt\Sigma\sigma_k/2$, with equality iff $\beta=\sigma_k/\sqrt\Sigma$. A single $\beta$ meets this for at most one value of $\sigma_k$, so averaging gives $R_A\le R_K$, strictly if two regimes with positive mass differ. Jensen gives $\bar\sigma\le\srms$, strictly unless $\sigma$ is a.s.\ constant.
+(iv) $\Pi+M=N$ and (ii).
+\end{proof}
+
+\begin{corollary}[Mean inequality]
+With two equally likely regimes $\sigma_L<\sigma_H$, $R_A$, $R_K$ and $R_B$ equal $\sqrt\Sigma/2$ times the geometric, arithmetic and root-mean-square means of $(\sigma_L,\sigma_H)$. Hence $(R_B-R_A)/R_K$ and $(R_B-R_K)/R_K$ depend only on $r=\sigma_H/\sigma_L$. Both increase in $r$, with suprema $\sqrt2$ and $\sqrt2-1$.
+\end{corollary}
+\begin{proof}
+With $q=(\tfrac12,\tfrac12)$, $\bar\beta$ solves $\frac{\beta^2\Sigma}{\beta^2\Sigma+\sigma_L^2}+\frac{\beta^2\Sigma}{\beta^2\Sigma+\sigma_H^2}=1$, i.e.\ $\bar\beta^4\Sigma^2=\sigma_L^2\sigma_H^2$. Substituting $\bar\beta=\sqrt{\sigma_L\sigma_H/\Sigma}$ into $\Pi_k=\Sigma\beta\sigma_k^2/(\beta^2\Sigma+\sigma_k^2)$ gives $\Pi_k=\sqrt\Sigma\sqrt{\sigma_L\sigma_H}\,\sigma_k/(\sigma_L+\sigma_H)$, whose average is $\sqrt\Sigma\sqrt{\sigma_L\sigma_H}/2$. $R_K$ and $R_B$ follow from Theorem~1(iii). Scale invariance gives the dependence on $r$ alone. Monotonicity is shown in Appendix~A, and the limits follow from $\mathrm{GM}/\mathrm{AM}\to0$ and $\mathrm{RMS}/\mathrm{AM}\to\sqrt2$.
+\end{proof}
+At $r=2$ the total gap is $\nGapTwo\%$ of $R_K$; at $r=4$, as in our experiments, it is $\nGapFour\%$, of which $\nGapSlowFour$ points come from a slow LP alone (Figure~\ref{fig:gap}).
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_gap.pdf}
+\caption{Corollary~1: rent gaps relative to $R_K$ as a function of the noise-volume ratio. These are closed forms, not simulations.}\label{fig:gap}
+\end{figure}
+
+\begin{table}[t]\centering\small\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcc}\toprule
+ & trader tracks & trader averages\\\midrule
+LP tracks & $R_K=\sqrt\Sigma\,\bar\sigma/2$ & $R_A<R_K$\\
+LP averages & $R_B=\sqrt\Sigma\,\srms/2$ & $R_B$\\\bottomrule
+\end{tabular}
+\caption{Informed rent, which equals the noise traders' cost, in the timescale limits (``tracks'': $\tau\ll D$; ``averages'': $\tau\gg D$). Average informativeness is $1/2$ and average LP profit is $0$ in every cell.}\label{tab:limits}
+\end{table}
+
+Table~\ref{tab:limits} summarises the result. The speed of the \emph{liquidity provider} is decisive: a LP slower than the regime clock hands the informed trader the maximum rent $R_B$ whatever the trader's own speed. The trader's speed matters only when the LP tracks. None of this is visible in price informativeness, which is exactly $1/2$ in every limit.
+
+\begin{proposition}[Pathwise zero profit of an LMS LP]\label{prop:lms}
+For any realisations of $(s_t,u_t,k_t)$ and any informed strategy, if the LMS iterate is never projected then $\sum_{t<T}(p_t-v_t)y_t=(\lambda_0-\lambda_T)/\eta_M$. If $\lambda_t$ stays bounded, the LP's average realised profit is $O(1/T)$. By pathwise conservation, the informed trader's average realised profit minus the noise traders' average realised loss is also $O(1/T)$.
+\end{proposition}
+\begin{proof}
+$(p_t-v_t)y_t=(\lambda_ty_t-s_t)y_t$, and the update is $\lambda_{t+1}=\lambda_t-\eta_M(\lambda_ty_t-s_t)y_t$. Sum and telescope.
+\end{proof}
+
+\section{Experiments}
+\paragraph{Setup.} $\Sigma=1$, two regimes $\sigma\in\{0.5,2.0\}$, a symmetric Markov chain with switch probability $1/D$ and $D=\nDwell$, so $q=(\tfrac12,\tfrac12)$, $R_A=\nRA$, $R_K=\nRK$, $R_B=\nRB$ and $M_k^{B}=\pm\nMBhigh$. Learning rates come from the time constants at $\srms$. A $9\times9$ log-spaced grid covers $\tau_I/D,\tau_M/D\in[\ntauminD,\ntaumaxD]$, with $\nSeeds$ seeds per cell and $\nTwoT$ rounds per run. The first $\nBurn$ rounds are discarded. Reported metrics are conditional expectations given $(\beta_t,\lambda_t,\sigma_{k_t})$, averaged over rounds. Iterates are projected onto $[10^{-4},10^4]$; the projection was active in $\nClipTwo$ of $\nUpdTwo$ updates (E2) and $\nClipThree$ of $\nUpdThree$ (E3).
+
+\paragraph{E2: the timescale map.} Figure~\ref{fig:heat} shows the informed rent across the grid. The corners match Table~\ref{tab:limits}: both fast gives $\nPIfastfast$ ($R_K=\nRK$); LP fastest with trader slowest gives $\nPIslowIfastM$ ($R_A=\nRA$); and the slowest-LP column lies in $[\nPIslowMmin,\nPIslowMmax]$ for every trader speed ($R_B=\nRB$). The largest seed standard deviation in any cell is $\nPIsdmax$. Across all 81 cells, average informativeness lies in $[\nImin,\nImax]$ and the LMS LP's average profit is within $\pm\nMabsmax$ of zero, as Proposition~\ref{prop:lms} predicts. Figure~\ref{fig:slices} (right) shows the cross-subsidy building up as the LP slows. With the slowest LP its profit is $\nMhighslowM$ in the high-noise regime and $\nMlowslowM$ in the low-noise regime, against the limit values $\pm\nMBhigh$. The both-fast corner sits slightly above $R_K$. Our reading is that after each switch the LP's impact is stale for a few time constants, which pushes rent toward $R_B$. We did not test this reading separately.
+
+\paragraph{E4: longer runs at the corners.} With $\nEfourSeeds$ seeds and $\nEfourT$ rounds, the corners give $\nEfourFF\pm\nEfourFFse$ (both fast), $\nEfourSF\pm\nEfourSFse$ (LP fast, trader slow), $\nEfourFS\pm\nEfourFSse$ and $\nEfourSS\pm\nEfourSSse$ (LP slow), mean $\pm$ s.e. Doubling the run length does not move the LP-fast, trader-slow corner closer to $R_A=\nRA$. The remaining gap therefore reflects finite timescale separation ($\tau_M/D=\ntauminD$), not burn-in.
+
+\paragraph{E5: a trader that must learn the price impact.} The impact-estimating trader ($\nEfiveSeeds$ seeds, same schedule as E2, estimator memory equal to $\tau_I$) gives $\nEfiveFF\pm\nEfiveFFse$ (both fast), $\nEfiveSF\pm\nEfiveSFse$ (LP fast, trader slow), and $\nEfiveFS\pm\nEfiveFSse$ and $\nEfiveSS\pm\nEfiveSSse$ (LP slow). These are within two standard errors of the E4 values. Average informativeness lies in $[\nEfiveImin,\nEfiveImax]$. Knowing $\lambda$ is therefore not what drives the ordering.
+
+\paragraph{E6: a model-free policy-gradient leader.} The leader uses REINFORCE with a Gaussian policy $x=(\beta+\omega\xi)s$, $\omega=0.1\beta^*_{\mathrm{rms}}$, and a score-function gradient with a baseline. It never observes $\lambda$. Exploration leaves the $\beta$-gradient of expected profit unbiased, but it adds variance to order flow and slightly biases the LP's regression. With 8 seeds and the leader's fast time constant at $0.25D$, the corners give $\nEsixFF\pm\nEsixFFse$ (both fast), $\nEsixSF\pm\nEsixSFse$ (LP fast, leader slow), and $\nEsixFS\pm\nEsixFSse$ and $\nEsixSS\pm\nEsixSSse$ (LP slow). Average informativeness lies in $[\nEsixImin,\nEsixImax]$. The ordering is preserved. The LP-fast, leader-slow corner sits further above $R_A$ than with SGD, which we attribute to the exploration bias. At a faster leader time constant ($0.05D$), REINFORCE with this simple baseline diverged (projection active in $\nEsixDivClip$ updates). Model-free leaders therefore need slower adaptation than gradient leaders that observe $\lambda$.
+
+\paragraph{E7: decreasing steps (Proposition~\ref{prop:sa}).} With steps $a_t=0.5/(t+1000)^{0.7}$ and 16 seeds started at three times the limit, the mean relative error falls from $\nEsevenBa$ to $\nEsevenBd$ in case (a) and from $\nEsevenAa$ to $\nEsevenAd$ in case (b) between $10^4$ and $4\times10^6$ rounds. The decline is slow, as expected when regimes persist for $D=2000$ rounds and must be averaged out.
+
+\paragraph{E3: an RLS liquidity provider.} Replacing LMS with exponentially weighted least squares keeps the ordering (Figure~\ref{fig:slices}, dashed). Fast LP with slow trader gives $\nRLSslowIfastM$, both fast give $\nRLSfastIfastM$, and the slowest LP gives $\nRLSslowMfastI$ and $\nRLSslowMslowI$. Proposition~\ref{prop:lms} does not cover RLS. At intermediate memory the RLS LP's average profit falls to $\nRLSMmin$ and informativeness rises to $\nRLSImax$. Exact zero profit is therefore a property of the LMS rule, not of least-squares learning in general.
+
+\paragraph{An open question.} Theorem~1 proves $\bar I=1/2$ only in the three limits. With LMS learners, informativeness stays within $[\nImin,\nImax]$ at every intermediate speed we simulated. We conjecture, but have not shown, that this holds along the whole interpolation.
+
+\begin{figure}[t]\centering
+\includegraphics[width=\columnwidth]{figs/fig_heatmap.pdf}
+\caption{E2: informed rent per round (mean of 4 seeds) across learner time constants, relative to the mean regime dwell $D$. The colour scale runs from $R_A$ to $R_B$.}\label{fig:heat}
+\end{figure}
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.92\textwidth]{figs/fig_slices.pdf}
+\caption{Left: informed rent against LP time constant for the fastest and slowest informed trader. Solid lines: LMS LP, error bars $\pm1$ s.d.\ over seeds. Dashed lines: RLS LP. Right: LMS LP expected profit by regime (fastest trader). The time average stays at zero while a cross-subsidy builds up.}\label{fig:slices}
+\end{figure*}
+
+\section{Discussion}
+\paragraph{Takeaway.} In every timescale limit, average price informativeness is exactly $1/2$ and the LP earns zero profit on average. Yet with two equally likely regimes, uninformed traders pay $\sqrt\Sigma/2$ times the geometric, arithmetic or root-mean-square mean of the noise levels, depending only on which agent adapts faster than the regime clock.
+
+\paragraph{What generalises and what does not.} Three ingredients drive the results: (1) a follower that learns a statistical best response to the leader; (2) a leader whose payoff is maximised where the follower's learned response is stationary in the leader's action (Lemma~1); and (3) an environment parameter that switches on a clock comparable to the learners' time constants. The first-order parts of Proposition~1 follow from (1)--(2) by the same envelope argument in any smooth leader--follower learning game with this structure: the leader's marginal gain from commitment vanishes at equilibrium, and so does the off-diagonal Jacobian term. Uniqueness and global statements use Kyle's payoffs. The strict ordering of Theorem~1, the invariance of informativeness and the closed forms of Corollary~1 rely on the specific form $\Sigma\beta\sigma^2/(\beta^2\Sigma+\sigma^2)$, via AM--GM and Jensen, and are proved only for this model. We offer the Kyle market as a solvable case study of relative adaptation speed, not as evidence that the same ordering holds in other multi-agent systems.
+
+\paragraph{What the result says about learning agents.} In this model, learning speed is a distributional variable, not an efficiency variable. Two markets with the same average informativeness and the same zero-profit LP can differ by $(R_B-R_A)/R_K=\nGapFour\%$ (at $r=4$; Corollary~1) in what uninformed traders pay, depending only on how fast the LP adapts relative to the regime clock. Evaluations of learning agents that report price efficiency alone would miss this. The result also matters for interpreting ``supra-competitive'' informed profits in simulations \citep{dou2024,calvano2020}. Against a regime-wise Kyle benchmark, a slow LP produces excess informed rent with no coordination at all. Against the pooled benchmark it does not. The benchmark has to match what the agents can track.
+
+\paragraph{Limitations.} Single-period linear Kyle game; one informed trader and one competitive LP; Gaussian shocks; regimes unobserved by both agents; a model-based trader gradient that uses the observed $\lambda$. Convergence of the stochastic learners is proved only when the fast learner is idealised (Proposition~\ref{prop:sa}, a proof sketch relying on cited stochastic-approximation theorems); with both learners stochastic and constant steps it is shown numerically. Multi-period Kyle equilibria can be unstable under policy iteration \citep{cetin2023}, so the extension is not routine. Learning in the Kyle model goes back to an insider learning against a fixed market maker \citep{das2005}. The macroeconomic adaptive-learning literature studies convergence of least-squares learners to rational-expectations equilibria \citep{evans2001}, and RL market makers are studied mainly in limit-order books \citep{spooner2018}. We did not find these lines analysing how rent is allocated across learning speeds. Related models with rational agents and stochastic noise volatility \citep{collindufresne2016}, or with adaptive agents studied for volatility clustering \citep{vodret2022}, do not analyse the allocation of rent across learning speeds. Our literature search covered arXiv and general web search, not finance-journal full text. We found no earlier statement of Theorem~1 in what we searched, and that search is not a proof of novelty.
+
+\paragraph{Reproducibility.} Code and run outputs will be released with the final version.
+
+\section*{Acknowledgments}
+AI-assisted tools were used during the research and writing of this paper. The author verified all results and takes full responsibility for its content.
+
+\begin{thebibliography}{22}\small
+\bibitem[Borkar(1997)]{borkar1997} Borkar, V.~S. 1997. Stochastic approximation with two time scales. \emph{Systems \& Control Letters} 29(5): 291--294.
+\bibitem[Borkar(2008)]{borkar2008} Borkar, V.~S. 2008. \emph{Stochastic Approximation: A Dynamical Systems Viewpoint}. Cambridge University Press.
+\bibitem[Calvano et~al.(2020)]{calvano2020} Calvano, E.; Calzolari, G.; Denicol\`o, V.; and Pastorello, S. 2020. Artificial intelligence, algorithmic pricing, and collusion. \emph{American Economic Review} 110(10): 3267--3297.
+\bibitem[{\c{C}}etin and Larsen(2023)]{cetin2023} {\c{C}}etin, U.; and Larsen, K. 2023. Is Kyle's equilibrium model stable? arXiv:2307.09392.
+\bibitem[Chasnov et~al.(2019)]{chasnov2019} Chasnov, B.; Ratliff, L.~J.; Mazumdar, E.; and Burden, S.~A. 2019. Convergence analysis of gradient-based learning with non-uniform learning rates in non-cooperative multi-agent settings. arXiv:1906.00731.
+\bibitem[Chasnov et~al.(2020)]{chasnov2020} Chasnov, B.~J.; Calderone, D.; A{\c{c}}{\i}kme{\c{s}}e, B.; Burden, S.~A.; and Ratliff, L.~J. 2020. Stability of gradient learning dynamics in continuous games: Scalar action spaces. arXiv:2011.03650.
+\bibitem[Cheridito, Dupret, and Wu(2025)]{cheridito2025} Cheridito, P.; Dupret, J.-L.; and Wu, Z. 2025. ABIDES-MARL: A multi-agent reinforcement learning environment for optimal execution with endogenous liquidity. arXiv:2511.02016.
+\bibitem[Colliard, Foucault, and Lovo(2022)]{colliard2022} Colliard, J.-E.; Foucault, T.; and Lovo, S. 2022. Algorithmic pricing and liquidity in securities markets. HEC Paris Research Paper 1459; CEPR DP17606.
+\bibitem[Collin-Dufresne and Fos(2016)]{collindufresne2016} Collin-Dufresne, P.; and Fos, V. 2016. Insider trading, stochastic liquidity, and equilibrium prices. \emph{Econometrica} 84(4): 1441--1475.
+\bibitem[Das(2007)]{das2005} Das, S. 2007. Learning to trade with insider information. In \emph{Proc.\ International Conference on Electronic Commerce (ICEC)}, ACM International Conference Proceeding Series 258, 169--176.
+\bibitem[Evans and Honkapohja(2001)]{evans2001} Evans, G.~W.; and Honkapohja, S. 2001. \emph{Learning and Expectations in Macroeconomics}. Princeton University Press.
+\bibitem[Dou, Goldstein, and Ji(2024)]{dou2024} Dou, W.~W.; Goldstein, I.; and Ji, Y. 2024. AI-powered trading, algorithmic collusion, and price efficiency. Working paper.
+\bibitem[Fiez, Chasnov, and Ratliff(2020)]{fiez2020} Fiez, T.; Chasnov, B.; and Ratliff, L. 2020. Implicit learning dynamics in Stackelberg games: Equilibria characterization, convergence analysis, and empirical study. In \emph{Proc.\ ICML}, PMLR 119: 3133--3144.
+\bibitem[Foerster et~al.(2018)]{foerster2018} Foerster, J.; Chen, R.~Y.; Al-Shedivat, M.; Whiteson, S.; Abbeel, P.; and Mordatch, I. 2018. Learning with opponent-learning awareness. In \emph{Proc.\ AAMAS}.
+\bibitem[Kushner and Yin(2003)]{kushner2003} Kushner, H.~J.; and Yin, G.~G. 2003. \emph{Stochastic Approximation and Recursive Algorithms and Applications}. 2nd ed. Springer.
+\bibitem[Kyle(1985)]{kyle1985} Kyle, A.~S. 1985. Continuous auctions and insider trading. \emph{Econometrica} 53(6): 1315--1335.
+\bibitem[Mazumdar, Ratliff, and Sastry(2020)]{mazumdar2020} Mazumdar, E.; Ratliff, L.~J.; and Sastry, S.~S. 2020. On gradient-based learning in continuous games. \emph{SIAM Journal on Mathematics of Data Science} 2(1): 103--131.
+\bibitem[Pastushkov(2024)]{pastushkov2024} Pastushkov, A. 2024. Market efficiency, informational asymmetry and pseudo-collusion of adaptively learning agents. arXiv:2411.05032.
+\bibitem[Spooner et~al.(2018)]{spooner2018} Spooner, T.; Fearnley, J.; Savani, R.; and Koukorinis, A. 2018. Market making via reinforcement learning. In \emph{Proc.\ AAMAS}, 434--442.
+\bibitem[Vodret et~al.(2022)]{vodret2022} Vodret, M.; Mastromatteo, I.; T\'oth, B.; and Benzaquen, M. 2022. Microfounding GARCH models and beyond: A Kyle-inspired model with adaptive agents. arXiv:2206.06764.
+\bibitem[Yan et~al.(2024)]{yan2024} Yan, H.; Yang, L.; Zhang, X.; and Zhou, D. 2024. Kyle meets Friedman: Transforming a trading model into a consumption model. Working paper.
+\end{thebibliography}
+
+
+\appendix
+\section{Proof details}
+\paragraph{Corollary 1, monotonicity.} Write $\mathrm{GM}/\mathrm{AM}=2\sqrt r/(1+r)$ and $(\mathrm{RMS}/\mathrm{AM})^2=2(1+r^2)/(1+r)^2$. Then $\frac{d}{dr}\frac{2\sqrt r}{1+r}=\frac{1-r}{\sqrt r(1+r)^2}<0$ and $\frac{d}{dr}\frac{1+r^2}{(1+r)^2}=\frac{2(r-1)}{(1+r)^3}>0$ for $r>1$. So $(R_B-R_K)/R_K=\mathrm{RMS}/\mathrm{AM}-1$ and $(R_B-R_A)/R_K=\mathrm{RMS}/\mathrm{AM}-\mathrm{GM}/\mathrm{AM}$ are strictly increasing on $r>1$, with limits $\sqrt2-1$ and $\sqrt2$ as $r\to\infty$.
+\paragraph{Theorem 1(i), the identity $I=\beta\lamR$.} With $\lambda=\lamR$, $L=\Sigma-2\lamR\beta\Sigma+\lamR^2(\beta^2\Sigma+\sigma^2)=\Sigma-\lamR\beta\Sigma$, since $\lamR(\beta^2\Sigma+\sigma^2)=\beta\Sigma$. Hence $I=1-L/\Sigma=\beta\lamR$.
+\paragraph{Uniqueness of $\bar\beta$.} $\beta\mapsto\beta^2\Sigma/(\beta^2\Sigma+\sigma^2)$ is continuous and strictly increasing from 0 to 1 for each $\sigma>0$, and so is its $q$-average. The equation $h(\beta)=1/2$ therefore has exactly one positive root.
+
+\section{Implementation details}
+Learning rates are set from the linearised time constants of Proposition~1(b) at the pooled Kyle point, $\eta_I=\srms/(\tau_I\Sigma^{3/2})$ and $\eta_M=1/(2\tau_M\srms^2)$; the RLS LP uses $\gamma=1-1/\tau_M$, and the impact-estimating trader uses gain $\kappa=1/(\tau_I\beta_{\mathrm{rms}}^{*2}\Sigma)$. Runs start at the pooled Kyle point (E1 starts at $(3\beta^*,\lambda^*/3)$). Iterates are projected onto $[10^{-4},10^4]$; projection was rarely active (counts are given with each experiment). Algebraic identities and closed forms were also verified numerically on random parameter draws.
+
+\end{document}
