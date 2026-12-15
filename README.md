@@ -4,7 +4,9 @@
 
 **Relative adaptation speed in a solvable leader–follower market**
 
-[Saurav Sharma](https://orcid.org/0009-0009-7002-9865) &nbsp;·&nbsp; MATH4AI Workshop at AAAI 2027, Montréal
+[Saurav Sharma](https://github.com/saurav0369)
+
+**Accepted at the MATH4AI Workshop, AAAI 2027** &nbsp;·&nbsp; Montréal, February 2027
 
 [![MATH4AI @ AAAI-27](https://img.shields.io/badge/MATH4AI%20%40%20AAAI--27-accepted-2a78d6?style=flat-square)](https://sites.google.com/view/math4aiworkshop2027)
 [![Paper](https://img.shields.io/badge/paper-PDF-eb6834?style=flat-square)](paper/who_pays_for_slow_learning.pdf)
