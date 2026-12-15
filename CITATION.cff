@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code or build on these results, please cite the paper."
+title: "Who Pays for Slow Learning? Relative Adaptation Speed in a Solvable Leader-Follower Market"
+authors:
+  - family-names: Sharma
+    given-names: Saurav
+    email: sauravsharma0369@gmail.com
+    orcid: "https://orcid.org/0009-0009-7002-9865"
+license: MIT
+repository-code: "https://github.com/saurav0369/who-pays-for-slow-learning"
+keywords:
+  - multi-agent learning
+  - learning dynamics
+  - Stackelberg games
+  - two-timescale stochastic approximation
+  - market microstructure
+  - Kyle model
+preferred-citation:
+  type: conference-paper
+  title: "Who Pays for Slow Learning? Relative Adaptation Speed in a Solvable Leader-Follower Market"
+  authors:
+    - family-names: Sharma
+      given-names: Saurav
+      orcid: "https://orcid.org/0009-0009-7002-9865"
+  collection-title: "AAAI-27 Workshop on Mathematical Foundations of AI (MATH4AI)"
+  conference:
+    name: "MATH4AI Workshop at AAAI 2027"
+    city: "Montreal"
+    country: CA
+  year: 2027
